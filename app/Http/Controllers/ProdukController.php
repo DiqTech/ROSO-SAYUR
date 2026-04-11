@@ -11,20 +11,29 @@ class ProdukController extends Controller
     public function index(Request $request)
     {
         $kategori = $request->get('kategori');
-        $status = $request->get('status');
+        $status   = $request->get('status');
 
         $query = Produk::query();
-        
+
         if ($kategori && $kategori !== 'Semua Kategori') {
             $query->where('kategori', $kategori);
         }
 
-        $produks = $query->paginate(10);
-        $totalSku = Produk::count();
-        $totalAman = Produk::whereRaw('stok > stok_minimum')->count();
-        $totalKurang = Produk::whereRaw('stok <= stok_minimum')->count();
+        if ($status === 'aman') {
+            $query->whereRaw('stok >= stok_minimum AND stok <= (stok_minimum * 3)');
+        } elseif ($status === 'kurang') {
+            $query->whereRaw('stok < stok_minimum');
+        } elseif ($status === 'berlebih') {
+            $query->whereRaw('stok > (stok_minimum * 3)');
+        }
 
-        return view('produk.index', compact('produks', 'totalSku', 'totalAman', 'totalKurang'));
+        $produks    = $query->paginate(10)->appends($request->query());
+        $totalSku   = Produk::count();
+        $totalAman  = Produk::whereRaw('stok >= stok_minimum AND stok <= (stok_minimum * 3)')->count();
+        $totalKurang = Produk::whereRaw('stok < stok_minimum')->count();
+        $kategoriList = Produk::select('kategori')->distinct()->pluck('kategori');
+
+        return view('produk.index', compact('produks', 'totalSku', 'totalAman', 'totalKurang', 'kategoriList', 'status', 'kategori'));
     }
 
     public function store(Request $request)
@@ -54,7 +63,15 @@ class ProdukController extends Controller
 
     public function destroy(Produk $produk)
     {
-        $produk->delete();
-        return redirect()->route('produk.index')->with('success', 'Produk berhasil dihapus');
+        try {
+            $produk->delete();
+            return redirect()->route('produk.index')->with('success', 'Produk berhasil dihapus');
+        } catch (\Illuminate\Database\QueryException $e) {
+            // Memeriksa apakah kesalahan disebabkan oleh pelanggaran kunci ikatan (foreign key constraint)
+            if ($e->getCode() == 23000) {
+                return redirect()->route('produk.index')->with('error', 'Produk gagal dihapus karena masih terdapat riwayat Penjualan atau Permintaan yang berhubungan dengan produk ini.');
+            }
+            return redirect()->route('produk.index')->with('error', 'Terjadi kesalahan saat menghapus produk.');
+        }
     }
 }

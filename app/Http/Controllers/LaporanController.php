@@ -14,22 +14,38 @@ class LaporanController extends Controller
 {
     public function index()
     {
-        $evaluasis = Evaluasi::with('produk')->get();
-        // Calculate MAPE 
-        $mape = 12; // Placeholder as calculation is done dynamically
-        if($evaluasis->count() > 0 && $evaluasis->sum('mape') > 0) {
-            $mape = round($evaluasis->average('mape'), 2);
+        $semuaEvaluasi = Evaluasi::all();
+
+        // Hitung MAPE aktual dari seluruan data evaluasi (bukan hanya halaman saat ini)
+        if ($semuaEvaluasi->count() > 0) {
+            $totalMape = $semuaEvaluasi->sum(function ($ev) {
+                // Gunakan kolom mape jika ada, atau hitung manual dari aktual/prediksi
+                if ($ev->mape > 0) {
+                    return $ev->mape;
+                }
+                if ($ev->actual > 0) {
+                    return abs($ev->actual - $ev->prediksi) / $ev->actual * 100;
+                }
+                return 0;
+            });
+            $mape = round($totalMape / $semuaEvaluasi->count(), 2);
+        } else {
+            $mape = 0;
         }
 
-        return view('laporan.index', compact('evaluasis', 'mape'));
+        // Ambil data dengan pagination untuk tabel (10 per halaman)
+        $evaluasis = Evaluasi::with('produk')->orderBy('created_at', 'desc')->paginate(10);
+        $totalData = $semuaEvaluasi->count();
+
+        return view('laporan.index', compact('evaluasis', 'mape', 'totalData'));
     }
 
     public function exportPdf()
     {
         $evaluasis = Evaluasi::with('produk')->get();
         
-        // Load simple view for PDF, we can use a basic compact blade.
-        // For demonstration, we'll just return a PDF with string or a view.
+        // Muat tampilan sederhana untuk PDF, kita menggunakan blade compact dasar.
+        // Sebagai demonstrasi, kita kembalikan PDF dengan string atau view.
         $pdf = Pdf::loadView('laporan.pdf_view', compact('evaluasis'));
         return $pdf->download('laporan_roso_sayur.pdf');
     }

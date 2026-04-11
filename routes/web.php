@@ -25,6 +25,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('penjualan', PenjualanController::class);
     
     Route::resource('permintaan', PermintaanController::class);
+    Route::post('permintaan/reminder', [PermintaanController::class, 'sendReminder'])->name('permintaan.reminder');
 
     Route::get('/permintaan', [PermintaanController::class, 'index'])->name('permintaan.index');
 
@@ -34,8 +35,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan.index');
         Route::get('/laporan/pdf', [LaporanController::class, 'exportPdf'])->name('laporan.pdf');
-        Route::get('/laporan/excel', [LaporanController::class, 'exportExcel'])->name('laporan.excel');
     });
+
+    // Excel export bisa diakses semua user authenticated (untuk tombol di penjualan juga)
+    Route::get('/laporan/excel', [LaporanController::class, 'exportExcel'])->name('laporan.excel');
 });
 
 Route::middleware('auth')->group(function () {

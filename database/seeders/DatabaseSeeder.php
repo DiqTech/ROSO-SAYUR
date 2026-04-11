@@ -33,11 +33,26 @@ class DatabaseSeeder extends Seeder
 
         // Add Dummy Produk
         $produks = [
-            ['nama' => 'Bayam Hijau Organik', 'kategori' => 'Sayuran Daun', 'satuan' => 'Ikat', 'stok' => 450, 'stok_minimum' => 50],
-            ['nama' => 'Wortel Berastagi', 'kategori' => 'Sayuran Buah', 'satuan' => 'kg', 'stok' => 8, 'stok_minimum' => 20],
-            ['nama' => 'Tomat Cherry Merah', 'kategori' => 'Sayuran Buah', 'satuan' => 'kg', 'stok' => 120, 'stok_minimum' => 30],
-            ['nama' => 'Cabai Merah Keriting', 'kategori' => 'Bumbu', 'satuan' => 'kg', 'stok' => 45, 'stok_minimum' => 15],
-            ['nama' => 'Selada Keriting', 'kategori' => 'Sayuran Daun', 'satuan' => 'kg', 'stok' => 12, 'stok_minimum' => 30],
+            // Sayuran
+            ['nama' => 'Bayam Hijau Organik', 'kategori' => 'Sayuran', 'satuan' => 'Ikat', 'stok' => 450, 'stok_minimum' => 50],
+            ['nama' => 'Wortel Berastagi', 'kategori' => 'Sayuran', 'satuan' => 'Kg', 'stok' => 8, 'stok_minimum' => 20],
+            ['nama' => 'Kangkung Hidroponik', 'kategori' => 'Sayuran', 'satuan' => 'Ikat', 'stok' => 120, 'stok_minimum' => 30],
+            ['nama' => 'Tomat Cherry Merah', 'kategori' => 'Sayuran', 'satuan' => 'Kg', 'stok' => 45, 'stok_minimum' => 15],
+            ['nama' => 'Selada Keriting', 'kategori' => 'Sayuran', 'satuan' => 'Kg', 'stok' => 12, 'stok_minimum' => 30],
+
+            // Sembako
+            ['nama' => 'Beras Premium Mentik', 'kategori' => 'Sembako', 'satuan' => 'Kg', 'stok' => 1500, 'stok_minimum' => 200],
+            ['nama' => 'Gula Pasir Kuning', 'kategori' => 'Sembako', 'satuan' => 'Kg', 'stok' => 300, 'stok_minimum' => 50],
+            ['nama' => 'Minyak Goreng Botol', 'kategori' => 'Sembako', 'satuan' => 'Liter', 'stok' => 120, 'stok_minimum' => 40],
+            ['nama' => 'Telur Ayam Ras', 'kategori' => 'Sembako', 'satuan' => 'Kg', 'stok' => 80, 'stok_minimum' => 25],
+            ['nama' => 'Tepung Terigu Segitiga', 'kategori' => 'Sembako', 'satuan' => 'Kg', 'stok' => 200, 'stok_minimum' => 50],
+
+            // Buah
+            ['nama' => 'Apel Fuji Super', 'kategori' => 'Buah', 'satuan' => 'Kg', 'stok' => 140, 'stok_minimum' => 30],
+            ['nama' => 'Pisang Cavendish', 'kategori' => 'Buah', 'satuan' => 'Sisir', 'stok' => 60, 'stok_minimum' => 15],
+            ['nama' => 'Jeruk Medan Manis', 'kategori' => 'Buah', 'satuan' => 'Kg', 'stok' => 85, 'stok_minimum' => 20],
+            ['nama' => 'Melon Hijau Madu', 'kategori' => 'Buah', 'satuan' => 'Kg', 'stok' => 30, 'stok_minimum' => 10],
+            ['nama' => 'Semangka Merah Tanpa Biji', 'kategori' => 'Buah', 'satuan' => 'Buah', 'stok' => 55, 'stok_minimum' => 20],
         ];
 
         foreach ($produks as $produk) {

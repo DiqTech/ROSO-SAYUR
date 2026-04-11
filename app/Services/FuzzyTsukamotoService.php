@@ -40,21 +40,26 @@ class FuzzyTsukamotoService
         if ($x <= $min || $x >= $max) return 0;
         if ($x > $min && $x <= $mid) return ($x - $min) / ($mid - $min);
         if ($x > $mid && $x < $max) return ($max - $x) / ($max - $mid);
-        return 0; // fallback
+        return 0; // fallback murni 0 jika di luar batas
     }
 
     /**
      * Proses Perhitungan Fuzzy Tsukamoto
      */
-    public function hitung($penjualan, $permintaan, $stokAman, $stokMin, $stokMax)
+    public function hitung($penjualan, $permintaan, $maxPenjualan, $maxPermintaan, $stokAman, $stokMin, $stokMax)
     {
-        $p_rendah = $this->config['penjualan']['rendah'];
-        $p_sedang = $this->config['penjualan']['sedang'];
-        $p_tinggi = $this->config['penjualan']['tinggi'];
+        // Tetapkan batasan minimal terendah demi menghindari perhitungan yang berujung pada nilai 0 mutlak
+        $maxP = max($maxPenjualan, 10);
+        $maxD = max($maxPermintaan, 10);
 
-        $perm_rendah = $this->config['permintaan']['rendah'];
-        $perm_sedang = $this->config['permintaan']['sedang'];
-        $perm_tinggi = $this->config['permintaan']['tinggi'];
+        // Dinamis Domain (Rendah, Sedang, Tinggi)
+        $p_rendah = ['min' => 0, 'max' => $maxP * 0.5];
+        $p_sedang = ['min' => $maxP * 0.25, 'max' => $maxP * 0.75];
+        $p_tinggi = ['min' => $maxP * 0.5, 'max' => $maxP];
+
+        $perm_rendah = ['min' => 0, 'max' => $maxD * 0.5];
+        $perm_sedang = ['min' => $maxD * 0.25, 'max' => $maxD * 0.75];
+        $perm_tinggi = ['min' => $maxD * 0.5, 'max' => $maxD];
 
         // Fuzzifikasi Penjualan (Turun, Stabil, Naik)
         $penjualanTurun = $this->turun($penjualan, $p_rendah['min'], $p_rendah['max']);
@@ -66,50 +71,50 @@ class FuzzyTsukamotoService
         $permintaanSedang = $this->sedang($permintaan, $perm_sedang['min'], $perm_sedang['max']);
         $permintaanTinggi = $this->naik($permintaan, $perm_tinggi['min'], $perm_tinggi['max']);
 
-        // Rule Base & Inferensi
+        // Basis Aturan Kesimpulan Inferensi Tsukamoto (Rule Base)
         $rules = [];
         
-        // R1: IF Penjualan NAIK AND Permintaan TINGGI → BERTAMBAH
+        // Aturan 1 (R1): JIKA Penjualan NAIK DAN Permintaan TINGGI → Status BERTAMBAH
         $alpha1 = min($penjualanNaik, $permintaanTinggi);
         $z1 = $stokAman + ($alpha1 * ($stokMax - $stokAman));
         $rules[] = ['alpha' => $alpha1, 'z' => $z1];
 
-        // R2: IF Penjualan NAIK AND Permintaan SEDANG → TETAP
+        // Aturan 2 (R2): JIKA Penjualan NAIK DAN Permintaan SEDANG → Status TETAP
         $alpha2 = min($penjualanNaik, $permintaanSedang);
         $z2 = $stokAman;
         $rules[] = ['alpha' => $alpha2, 'z' => $z2];
 
-        // R3: IF Penjualan NAIK AND Permintaan RENDAH → TETAP
+        // Aturan 3 (R3): JIKA Penjualan NAIK DAN Permintaan RENDAH → Status TETAP
         $alpha3 = min($penjualanNaik, $permintaanRendah);
         $z3 = $stokAman;
         $rules[] = ['alpha' => $alpha3, 'z' => $z3];
 
-        // R4: IF Penjualan STABIL AND Permintaan TINGGI → TETAP
+        // Aturan 4 (R4): JIKA Penjualan STABIL DAN Permintaan TINGGI → Status TETAP
         $alpha4 = min($penjualanStabil, $permintaanTinggi);
         $z4 = $stokAman;
         $rules[] = ['alpha' => $alpha4, 'z' => $z4];
 
-        // R5: IF Penjualan STABIL AND Permintaan SEDANG → TETAP
+        // Aturan 5 (R5): JIKA Penjualan STABIL DAN Permintaan SEDANG → Status TETAP
         $alpha5 = min($penjualanStabil, $permintaanSedang);
         $z5 = $stokAman;
         $rules[] = ['alpha' => $alpha5, 'z' => $z5];
 
-        // R6: IF Penjualan STABIL AND Permintaan RENDAH → BERKURANG
+        // Aturan 6 (R6): JIKA Penjualan STABIL DAN Permintaan RENDAH → Status BERKURANG
         $alpha6 = min($penjualanStabil, $permintaanRendah);
         $z6 = $stokMin + ((1 - $alpha6) * ($stokAman - $stokMin));
         $rules[] = ['alpha' => $alpha6, 'z' => $z6];
 
-        // R7: IF Penjualan TURUN AND Permintaan TINGGI → TETAP
+        // Aturan 7 (R7): JIKA Penjualan TURUN DAN Permintaan TINGGI → Status TETAP
         $alpha7 = min($penjualanTurun, $permintaanTinggi);
         $z7 = $stokAman;
         $rules[] = ['alpha' => $alpha7, 'z' => $z7];
 
-        // R8: IF Penjualan TURUN AND Permintaan SEDANG → BERKURANG
+        // Aturan 8 (R8): JIKA Penjualan TURUN DAN Permintaan SEDANG → Status BERKURANG
         $alpha8 = min($penjualanTurun, $permintaanSedang);
         $z8 = $stokMin + ((1 - $alpha8) * ($stokAman - $stokMin));
         $rules[] = ['alpha' => $alpha8, 'z' => $z8];
 
-        // R9: IF Penjualan TURUN AND Permintaan RENDAH → BERKURANG
+        // Aturan 9 (R9): JIKA Penjualan TURUN DAN Permintaan RENDAH → Status BERKURANG
         $alpha9 = min($penjualanTurun, $permintaanRendah);
         $z9 = $stokMin + ((1 - $alpha9) * ($stokAman - $stokMin));
         $rules[] = ['alpha' => $alpha9, 'z' => $z9];

@@ -41,3 +41,5 @@ Schedule::call(function () {
         ]);
     }
 })->dailyAt('17:00');
+
+Schedule::command('bot:prediksi-harian')->dailyAt('22:00');

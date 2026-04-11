@@ -6,40 +6,48 @@ use App\Models\Evaluasi;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithStyles;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class LaporanExport implements FromCollection, WithHeadings, WithMapping
+class LaporanExport implements FromCollection, WithHeadings, WithMapping, ShouldAutoSize, WithStyles
 {
-    /**
-    * @return \Illuminate\Support\Collection
-    */
     public function collection()
     {
-        return Evaluasi::with('produk')->get();
+        return Evaluasi::with('produk')->orderBy('created_at', 'desc')->get();
     }
 
     public function headings(): array
     {
         return [
-            'No',
+            'Tanggal',
             'Produk',
             'Prediksi (Z)',
             'Aktual Terjual',
-            'Error',
-            'MAPE (%)',
-            'Tanggal Evaluasi'
+            'Error Absolut (|A-P|)',
+            'MAPE (%)'
         ];
     }
 
     public function map($evaluasi): array
     {
+        $error    = abs($evaluasi->actual - $evaluasi->prediksi);
+        $ape      = $evaluasi->actual > 0 ? ($error / $evaluasi->actual * 100) : 0;
+        
         return [
-            $evaluasi->id,
+            $evaluasi->created_at->format('Y-m-d'),
             $evaluasi->produk->nama ?? '-',
-            round($evaluasi->prediksi, 2),
-            round($evaluasi->actual, 2),
-            round($evaluasi->error, 2),
-            round($evaluasi->mape, 2) . '%',
-            $evaluasi->created_at->format('Y-m-d H:i:s'),
+            round($evaluasi->prediksi),
+            $evaluasi->actual,
+            $error,
+            round($ape, 2) . '%'
+        ];
+    }
+
+    public function styles(Worksheet $sheet)
+    {
+        return [
+            1 => ['font' => ['bold' => true]],
         ];
     }
 }

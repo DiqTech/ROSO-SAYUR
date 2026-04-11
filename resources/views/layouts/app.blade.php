@@ -144,7 +144,7 @@
             @endif
         </nav>
         <div class="px-4 mt-auto">
-            <a class="text-slate-600 hover:bg-slate-200/50 mx-2 rounded-xl transition-all hover:scale-[1.02] flex items-center gap-3 px-4 py-3 active:scale-95 duration-150 mb-6" href="#">
+            <a class="text-slate-600 hover:bg-slate-200/50 mx-2 rounded-xl transition-all hover:scale-[1.02] flex items-center gap-3 px-4 py-3 active:scale-95 duration-150 mb-6" href="{{ route('profile.edit') }}">
                 <span class="material-symbols-outlined" data-icon="settings">settings</span>
                 <span class="font-manrope text-sm font-medium tracking-tight">Pengaturan</span>
             </a>
@@ -173,11 +173,46 @@
                 </div>
             </div>
             <div class="flex items-center gap-3">
-                <button class="w-10 h-10 flex items-center justify-center text-slate-500 hover:bg-slate-100 rounded-full transition-colors relative">
-                    <span class="material-symbols-outlined" data-icon="notifications">notifications</span>
-                    <span class="absolute top-2.5 right-2.5 w-2 h-2 bg-error rounded-full border-2 border-white"></span>
-                </button>
-                <button class="w-10 h-10 flex items-center justify-center text-slate-500 hover:bg-slate-100 rounded-full transition-colors">
+                <!-- Bell Button & Dropdown -->
+                <div class="relative">
+                    <button onclick="document.getElementById('notifDropdown').classList.toggle('hidden')" class="w-10 h-10 flex items-center justify-center text-slate-500 hover:bg-slate-100 rounded-full transition-colors relative">
+                        <span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+                        <span class="absolute top-2.5 right-2.5 w-2 h-2 bg-error rounded-full border-2 border-white"></span>
+                    </button>
+
+                    <!-- Notif Dropdown -->
+                    <div id="notifDropdown" class="hidden absolute right-0 mt-2 w-80 bg-surface-container-lowest rounded-2xl shadow-[0_12px_40px_rgba(25,28,30,0.1)] border border-outline-variant/20 p-4 z-50">
+                        <div class="flex justify-between items-center mb-3">
+                            <h4 class="font-bold text-sm text-on-surface">Notifikasi Sistem</h4>
+                            <span class="text-xs text-primary font-bold bg-primary-container/20 px-2 py-0.5 rounded">Baru</span>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="flex gap-3 items-start border-b border-surface-container-low pb-3">
+                                <div class="w-8 h-8 rounded-full bg-error-container/50 flex items-center justify-center flex-shrink-0">
+                                    <span class="material-symbols-outlined text-[16px] text-error">warning</span>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-bold text-on-surface">Stok Kritis!</p>
+                                    <p class="text-[10px] text-on-surface-variant">Terdapat 3 produk dengan stok di bawah batas minimal penjualan harian.</p>
+                                    <p class="text-[9px] text-slate-400 mt-1">Baru saja</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-3 items-start">
+                                <div class="w-8 h-8 rounded-full bg-primary-container/20 flex items-center justify-center flex-shrink-0">
+                                    <span class="material-symbols-outlined text-[16px] text-primary">online_prediction</span>
+                                </div>
+                                <div>
+                                    <p class="text-xs font-bold text-on-surface">Prediksi Stok Selesai</p>
+                                    <p class="text-[10px] text-on-surface-variant">Kalkulasi Fuzzy Tsukamoto untuk pesanan besok telah selesai diproses.</p>
+                                    <p class="text-[9px] text-slate-400 mt-1">2 jam yang lalu</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Help Button -->
+                <button onclick="document.getElementById('helpModal').classList.remove('hidden')" class="w-10 h-10 flex items-center justify-center text-slate-500 hover:bg-slate-100 rounded-full transition-colors">
                     <span class="material-symbols-outlined" data-icon="help_outline">help_outline</span>
                 </button>
                 <div class="h-8 w-[1px] bg-outline-variant/30 mx-2"></div>
@@ -194,6 +229,57 @@
         @yield('content')
     </main>
 
+    <!-- Help Modal -->
+    <div id="helpModal" class="hidden fixed inset-0 z-[100] bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-surface-container-lowest rounded-3xl p-8 w-full max-w-lg shadow-[0_20px_60px_rgba(0,0,0,0.1)] border border-outline-variant/20 relative">
+            <button onclick="document.getElementById('helpModal').classList.add('hidden')" class="absolute top-4 right-4 w-8 h-8 flex items-center justify-center bg-surface-container-low hover:bg-slate-200 rounded-full text-slate-500 transition-colors">
+                <span class="material-symbols-outlined text-[18px]">close</span>
+            </button>
+            
+            <div class="flex items-center gap-4 mb-6">
+                <div class="w-12 h-12 bg-primary-container/20 rounded-2xl flex items-center justify-center text-primary">
+                    <span class="material-symbols-outlined text-3xl">help</span>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold font-headline text-on-surface">Panduan Cepat</h3>
+                    <p class="text-xs font-medium text-on-surface-variant">Info singkat penggunaan ROSO SAYUR</p>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <div class="bg-surface-container-low/50 p-4 rounded-2xl border border-outline-variant/10">
+                    <p class="text-sm font-bold text-on-surface mb-1 flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-green-600">inventory_2</span> Menu Data Produk</p>
+                    <p class="text-[11px] leading-relaxed text-on-surface-variant">Digunakan untuk melihat master data produk (sayur) dan mengecek status stok saat ini (Aman/Kurang/Berlebih).</p>
+                </div>
+                <div class="bg-surface-container-low/50 p-4 rounded-2xl border border-outline-variant/10">
+                    <p class="text-sm font-bold text-on-surface mb-1 flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-blue-600">online_prediction</span> Menu Prediksi Stok</p>
+                    <p class="text-[11px] leading-relaxed text-on-surface-variant">Menjalankan kalkulasi menggunakan algoritma Fuzzy Tsukamoto dari Telegram Bot untuk memberikan rekomendasi stok hari esok.</p>
+                </div>
+                <div class="bg-surface-container-low/50 p-4 rounded-2xl border border-outline-variant/10">
+                    <p class="text-sm font-bold text-on-surface mb-1 flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-error">campaign</span> Input via Telegram</p>
+                    <p class="text-[11px] leading-relaxed text-on-surface-variant">Bot Telegram secara langsung terintegrasi ke sistem untuk memproses order dan kalkulasi secara cepat.</p>
+                </div>
+            </div>
+
+            <div class="mt-6 text-center">
+                <button onclick="document.getElementById('helpModal').classList.add('hidden')" class="w-full bg-primary text-white py-3 rounded-full font-bold shadow-sm hover:scale-[1.02] active:scale-95 transition-all text-sm">
+                    Mengerti
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script to close dropdowns when clicked outside -->
+    <script>
+        document.addEventListener('click', function(event) {
+            const dropdown = document.getElementById('notifDropdown');
+            const bell = dropdown.previousElementSibling;
+            if (!dropdown.contains(event.target) && !bell.contains(event.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
+    </script>
+    
     @stack('scripts')
 </body>
 </html>
